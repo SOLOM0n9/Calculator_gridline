@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kari - საკვების მიწოდება კასპში</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFC107',
+                        secondary: '#2D2D2D',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <!-- Header will go here -->
+        <header class="sticky top-0 z-50 bg-white border-b border-gray-100 px-4 py-3 md:px-8">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                <div class="flex items-center gap-8">
+                    <h1 class="text-3xl font-bold text-primary italic tracking-tighter cursor-pointer" onclick="closeRestaurant()">kari</h1>
+                    <div class="hidden md:flex items-center gap-2 text-sm font-medium text-gray-700 bg-gray-100 px-4 py-2 rounded-full cursor-pointer hover:bg-gray-200 transition">
+                        <i class="fas fa-map-marker-alt text-primary"></i>
+                        <span id="loc-text">კასპი, საქართველო</span>
+                        <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                    </div>
+                </div>
+
+                <div class="flex-1 max-w-2xl relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" placeholder="მოძებნეთ რესტორანი ან კერძი..." class="w-full bg-gray-100 border-none rounded-full py-2.5 pl-11 pr-4 focus:ring-2 focus:ring-primary focus:bg-white transition">
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5 border border-gray-200">
+                        <button onclick="setLanguage('ka')" class="text-xs font-bold px-2 py-1 rounded-full transition" id="lang-ka">KA</button>
+                        <button onclick="setLanguage('ru')" class="text-xs font-bold px-2 py-1 rounded-full text-gray-400 hover:text-gray-600 transition" id="lang-ru">RU</button>
+                    </div>
+                    <button id="login-btn" class="hidden md:block font-semibold text-gray-700 hover:text-primary transition">შესვლა</button>
+                    <div class="relative">
+                        <button onclick="toggleCart()" class="bg-secondary text-white px-5 py-2.5 rounded-full font-bold flex items-center gap-2 hover:bg-black transition shadow-lg">
+                            <i class="fas fa-shopping-basket"></i>
+                            <span id="cart-btn-text" class="hidden sm:inline">კალათა</span>
+                            <span id="cart-count" class="bg-primary text-secondary text-[10px] w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                        </button>
+                    </div>
+                    <button class="md:hidden text-gray-700 text-xl"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="max-w-7xl mx-auto px-4 md:px-8 py-6">
+            <!-- Hero / Promo section -->
+            <section id="hero-section" class="mb-10 rounded-3xl overflow-hidden relative h-64 md:h-80 shadow-xl">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=1470" alt="Delicious Food" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex flex-col justify-center px-8 md:px-16 text-white">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-4">დაზოგე დრო <br> <span class="text-primary italic">kari</span>-სთან ერთად</h2>
+                    <p class="text-lg opacity-90 mb-6">საუკეთესო რესტორნები კასპში, პირდაპირ თქვენს კართან.</p>
+                    <div>
+                        <button class="bg-primary text-secondary px-8 py-3 rounded-full font-bold hover:scale-105 transition shadow-lg">შეუკვეთე ახლავე</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories -->
+            <section id="categories-section" class="mb-10 overflow-x-auto hide-scrollbar">
+                <div class="flex gap-4 pb-2">
+                    <button onclick="filterCategory('pizza')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🍕</div>
+                        <span id="cat-pizza" class="text-sm font-semibold text-gray-700">პიცა</span>
+                    </button>
+                    <button onclick="filterCategory('burger')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🍔</div>
+                        <span id="cat-burger" class="text-sm font-semibold text-gray-700">ბურგერი</span>
+                    </button>
+                    <button onclick="filterCategory('georgian')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🥟</div>
+                        <span id="cat-georgian" class="text-sm font-semibold text-gray-700">ქართული</span>
+                    </button>
+                    <button onclick="filterCategory('sushi')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🍣</div>
+                        <span id="cat-sushi" class="text-sm font-semibold text-gray-700">სუში</span>
+                    </button>
+                    <button onclick="filterCategory('salads')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🥗</div>
+                        <span id="cat-salads" class="text-sm font-semibold text-gray-700">სალათები</span>
+                    </button>
+                    <button onclick="filterCategory('dessert')" class="flex flex-col items-center gap-2 min-w-[100px] p-4 bg-white rounded-2xl shadow-sm border border-gray-50 hover:border-primary transition group">
+                        <div class="text-3xl text-primary group-hover:scale-110 transition">🍦</div>
+                        <span id="cat-dessert" class="text-sm font-semibold text-gray-700">დესერტი</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Restaurant List -->
+            <section id="restaurant-list-section">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="popular-title" class="text-2xl font-bold text-gray-800">პოპულარული რესტორნები</h3>
+                    <button id="view-all-btn" class="text-primary font-bold hover:underline">ყველას ნახვა</button>
+                </div>
+                <div id="restaurant-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Restaurant cards will be injected here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Cart Sidebar -->
+        <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-[400px] bg-white z-[60] shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <h3 id="cart-title" class="text-2xl font-bold text-gray-800">თქვენი კალათა</h3>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-gray-600 text-xl"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Cart items -->
+            </div>
+            <div class="p-6 border-t border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="total-text" class="text-gray-500 font-medium">ჯამი</span>
+                    <span id="cart-total" class="text-2xl font-bold text-gray-800">0 ₾</span>
+                </div>
+                <button onclick="openCheckout()" class="w-full bg-primary text-secondary py-4 rounded-2xl font-bold text-lg hover:scale-[1.02] transition shadow-lg">გაფორმება</button>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div id="overlay" onclick="closeModals()" class="fixed inset-0 bg-black/50 z-[55] hidden backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Checkout Modal -->
+        <div id="checkout-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[500px] bg-white z-[70] rounded-3xl shadow-2xl p-8 hidden">
+            <h3 id="checkout-title" class="text-2xl font-bold text-gray-800 mb-6">შეკვეთის დადასტურება</h3>
+            <div class="space-y-4">
+                <div>
+                    <label id="label-name" class="block text-sm font-bold text-gray-700 mb-2">სახელი</label>
+                    <input type="text" id="cust-name" class="w-full bg-gray-100 border-none rounded-2xl py-3 px-4 focus:ring-2 focus:ring-primary transition">
+                </div>
+                <div>
+                    <label id="label-address" class="block text-sm font-bold text-gray-700 mb-2">მისამართი</label>
+                    <input type="text" id="cust-address" class="w-full bg-gray-100 border-none rounded-2xl py-3 px-4 focus:ring-2 focus:ring-primary transition" value="კასპი, ">
+                </div>
+                <div>
+                    <label id="label-phone" class="block text-sm font-bold text-gray-700 mb-2">ტელეფონი</label>
+                    <input type="tel" id="cust-phone" class="w-full bg-gray-100 border-none rounded-2xl py-3 px-4 focus:ring-2 focus:ring-primary transition" placeholder="+995">
+                </div>
+                <button onclick="submitOrder()" class="w-full bg-primary text-secondary py-4 rounded-2xl font-bold text-lg mt-4 hover:scale-[1.02] transition shadow-lg flex items-center justify-center gap-3">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                    <span id="confirm-btn-text">შეკვეთა WhatsApp-ით</span>
+                </button>
+            </div>
+        </div>
+
+        <footer class="bg-secondary text-white py-12 px-4 md:px-8 mt-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
+                <div class="col-span-1 md:col-span-2">
+                    <h2 class="text-4xl font-bold text-primary italic mb-6">kari</h2>
+                    <p id="footer-about" class="text-gray-400 max-w-md">ჩვენი მიზანია კასპში საკვების მიწოდების გამოცდილება გავხადოთ უფრო მარტივი, სწრაფი და სასიამოვნო.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">ნავიგაცია</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" id="nav-about" class="hover:text-white transition">ჩვენს შესახებ</a></li>
+                        <li><a href="#" id="nav-rest" class="hover:text-white transition">რესტორნები</a></li>
+                        <li><a href="#" id="nav-cont" class="hover:text-white transition">კონტაქტი</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">კონტაქტი</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-phone mr-2"></i> +995 5xx xxx xxx</li>
+                        <li><i class="fas fa-envelope mr-2"></i> info@kari.ge</li>
+                    </ul>
+                </div>
+            </div>
+            <div id="rights-text" class="max-w-7xl mx-auto border-t border-gray-700 mt-10 pt-8 text-center text-gray-500 text-sm">
+                &copy; 2025 kari. ყველა უფლება დაცულია.
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const RESTAURANTS = [
+            {
+                id: 1,
+                name: { ka: 'კასპი პიცა', ru: 'Каспи Пицца' },
+                category: { ka: 'პიცა', ru: 'Пицца' },
+                rating: 4.8,
+                deliveryTime: '25-35',
+                image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=800',
+                menu: [
+                    { id: 101, name: { ka: 'მარგარიტა', ru: 'Маргарита' }, price: 15, image: 'https://images.unsplash.com/photo-1574071318508-1cdbad80ad38?auto=format&fit=crop&q=80&w=400' },
+                    { id: 102, name: { ka: 'პეპერონი', ru: 'Пепперони' }, price: 18, image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=400' }
+                ]
+            },
+            {
+                id: 2,
+                name: { ka: 'ბურგერ ჰაუსი', ru: 'Бургер Хаус' },
+                category: { ka: 'ბურგერი', ru: 'Бургер' },
+                rating: 4.5,
+                deliveryTime: '20-30',
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
+                menu: [
+                    { id: 201, name: { ka: 'კლასიკური ბურგერი', ru: 'Классический бургер' }, price: 12, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400' },
+                    { id: 202, name: { ka: 'ჩიზბურგერი', ru: 'Чизбургер' }, price: 14, image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&q=80&w=400' }
+                ]
+            },
+            {
+                id: 3,
+                name: { ka: 'ქართული ეზო', ru: 'Грузинский Дворик' },
+                category: { ka: 'ქართული', ru: 'Грузинская' },
+                rating: 4.9,
+                deliveryTime: '40-50',
+                image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=800',
+                menu: [
+                    { id: 301, name: { ka: 'ხინკალი (10 ცალი)', ru: 'Хинкали (10 шт)' }, price: 15, image: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&q=80&w=400' },
+                    { id: 302, name: { ka: 'ხაჭაპური', ru: 'Хачапури' }, price: 12, image: 'https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&q=80&w=400' }
+                ]
+            }
+        ];
+
+        let currentLang = 'ka';
+        let cart = [];
+        let selectedRestaurant = null;
+
+        const TRANSLATIONS = {
+            ka: {
+                location: "კასპი, საქართველო",
+                searchPlaceholder: "მოძებნეთ რესტორანი ან კერძი...",
+                heroTitle: "დაზოგე დრო <br> <span class='text-primary italic'>kari</span>-სთან ერთად",
+                heroSub: "საუკეთესო რესტორნები კასპში, პირდაპირ თქვენს კართან.",
+                heroBtn: "შეუკვეთე ახლავე",
+                popularTitle: "პოპულარული რესტორნები",
+                viewAll: "ყველას ნახვა",
+                backBtn: "უკან დაბრუნება",
+                addToCart: "დამატება",
+                cartTitle: "თქვენი კალათა",
+                total: "ჯამი",
+                checkout: "გაფორმება",
+                emptyCart: "კალათა ცარიელია",
+                confirmOrder: "შეკვეთის დადასტურება",
+                name: "სახელი",
+                address: "მისამართი",
+                phone: "ტელეფონი",
+                cartBtn: "კალათა",
+                login: "შესვლა",
+                pizza: "პიცა",
+                burger: "ბურგერი",
+                georgian: "ქართული",
+                sushi: "სუში",
+                salads: "სალათები",
+                dessert: "დესერტი",
+                footerAbout: "ჩვენი მიზანია კასპში საკვების მიწოდების გამოცდილება გავხადოთ უფრო მარტივი, სწრაფი და სასიამოვნო.",
+                navAbout: "ჩვენს შესახებ",
+                navRest: "რესტორნები",
+                navCont: "კონტაქტი",
+                rights: "ყველა უფლება დაცულია"
+            },
+            ru: {
+                location: "Каспи, Грузия",
+                searchPlaceholder: "Найдите ресторан или блюдо...",
+                heroTitle: "Экономь время <br> вместе с <span class='text-primary italic'>kari</span>",
+                heroSub: "Лучшие рестораны в Каспи прямо у вашего порога.",
+                heroBtn: "Заказать сейчас",
+                popularTitle: "Популярные рестораны",
+                viewAll: "Смотреть все",
+                backBtn: "Назад",
+                addToCart: "Добавить",
+                cartTitle: "Ваша корзина",
+                total: "Итого",
+                checkout: "Оформить",
+                emptyCart: "Корзина пуста",
+                confirmOrder: "Подтвердить заказ",
+                name: "Имя",
+                address: "Адрес",
+                phone: "Телефон",
+                cartBtn: "Корзина",
+                login: "Войти",
+                pizza: "Пицца",
+                burger: "Бургер",
+                georgian: "Грузинская",
+                sushi: "Суши",
+                salads: "Салаты",
+                dessert: "Десерт",
+                footerAbout: "Наша цель — сделать доставку еды в Каспи проще, быстрее и приятнее.",
+                navAbout: "О нас",
+                navRest: "Рестораны",
+                navCont: "Контакт",
+                rights: "Все права защищены"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            // Update active state in UI
+            document.getElementById('lang-ka').classList.toggle('text-gray-400', lang !== 'ka');
+            document.getElementById('lang-ka').classList.toggle('text-gray-600', lang !== 'ka');
+            document.getElementById('lang-ka').classList.toggle('bg-white', lang === 'ka');
+            document.getElementById('lang-ka').classList.toggle('shadow-sm', lang === 'ka');
+
+            document.getElementById('lang-ru').classList.toggle('text-gray-400', lang !== 'ru');
+            document.getElementById('lang-ru').classList.toggle('text-gray-600', lang !== 'ru');
+            document.getElementById('lang-ru').classList.toggle('bg-white', lang === 'ru');
+            document.getElementById('lang-ru').classList.toggle('shadow-sm', lang === 'ru');
+
+            updateContent();
+        }
+
+        function updateContent() {
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('loc-text').textContent = t.location;
+            document.querySelector('input[type="text"]').placeholder = t.searchPlaceholder;
+            document.querySelector('#hero-section h2').innerHTML = t.heroTitle;
+            document.querySelector('#hero-section p').textContent = t.heroSub;
+            document.querySelector('#hero-section button').textContent = t.heroBtn;
+            document.querySelector('#popular-title').textContent = t.popularTitle;
+            document.querySelector('#view-all-btn').textContent = t.viewAll;
+            document.querySelector('#cart-btn-text').textContent = t.cartBtn;
+            document.getElementById('login-btn').textContent = t.login;
+
+            document.getElementById('cat-pizza').textContent = t.pizza;
+            document.getElementById('cat-burger').textContent = t.burger;
+            document.getElementById('cat-georgian').textContent = t.georgian;
+            document.getElementById('cat-sushi').textContent = t.sushi;
+            document.getElementById('cat-salads').textContent = t.salads;
+            document.getElementById('cat-dessert').textContent = t.dessert;
+
+            document.getElementById('footer-about').textContent = t.footerAbout;
+            document.getElementById('nav-about').textContent = t.navAbout;
+            document.getElementById('nav-rest').textContent = t.navRest;
+            document.getElementById('nav-cont').textContent = t.navCont;
+            document.getElementById('rights-text').innerHTML = `&copy; 2025 kari. ${t.rights}.`;
+
+            if (selectedRestaurant) {
+                renderMenu(selectedRestaurant);
+            } else {
+                renderRestaurants();
+            }
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function closeModals() {
+            document.getElementById('cart-sidebar').classList.add('translate-x-full');
+            document.getElementById('checkout-modal').classList.add('hidden');
+            document.getElementById('overlay').classList.add('hidden');
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) return;
+            document.getElementById('cart-sidebar').classList.add('translate-x-full');
+            document.getElementById('checkout-modal').classList.remove('hidden');
+
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('checkout-title').textContent = t.confirmOrder;
+            document.getElementById('label-name').textContent = t.name;
+            document.getElementById('label-address').textContent = t.address;
+            document.getElementById('label-phone').textContent = t.phone;
+            document.getElementById('confirm-btn-text').textContent = t.confirmOrder + " WhatsApp";
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('cust-name').value;
+            const address = document.getElementById('cust-address').value;
+            const phone = document.getElementById('cust-phone').value;
+
+            if (!name || !address || !phone) {
+                alert(currentLang === 'ka' ? 'გთხოვთ შეავსოთ ყველა ველი' : 'Пожалуйста, заполните все поля');
+                return;
+            }
+
+            let message = currentLang === 'ka' ? `გამარჯობა, ახალი შეკვეთა კარიდან!\n\n` : `Здравствуйте, новый заказ из kari!\n\n`;
+            message += `${currentLang === 'ka' ? 'სახელი' : 'Имя'}: ${name}\n`;
+            message += `${currentLang === 'ka' ? 'მისამართი' : 'Адрес'}: ${address}\n`;
+            message += `${currentLang === 'ka' ? 'ტელეფონი' : 'Телефон'}: ${phone}\n\n`;
+            message += `${currentLang === 'ka' ? 'შეკვეთა' : 'Заказ'}:\n`;
+
+            cart.forEach(item => {
+                message += `- ${item.name[currentLang]} x ${item.quantity} (${item.price * item.quantity} ₾)\n`;
+            });
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            message += `\n${currentLang === 'ka' ? 'ჯამი' : 'Итого'}: ${total} ₾`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/995551133333?text=${encodedMessage}`; // Mock phone number
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function openRestaurant(id) {
+            selectedRestaurant = RESTAURANTS.find(r => r.id === id);
+            document.getElementById('hero-section').classList.add('hidden');
+            document.querySelector('section:nth-of-type(2)').classList.add('hidden'); // Categories
+            renderMenu(selectedRestaurant);
+            window.scrollTo(0, 0);
+        }
+
+        function closeRestaurant() {
+            selectedRestaurant = null;
+            document.getElementById('hero-section').classList.remove('hidden');
+            document.querySelector('section:nth-of-type(2)').classList.remove('hidden');
+            renderRestaurants();
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('popular-title').textContent = t.popularTitle;
+            document.getElementById('view-all-btn').classList.remove('hidden');
+        }
+
+        function renderMenu(res) {
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('popular-title').innerHTML = `
+                <div class="flex items-center gap-4">
+                    <button onclick="closeRestaurant()" class="bg-gray-100 p-2 rounded-full hover:bg-gray-200 transition">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                    </button>
+                    <span>${res.name[currentLang]}</span>
+                </div>
+            `;
+            document.getElementById('view-all-btn').classList.add('hidden');
+
+            const grid = document.getElementById('restaurant-grid');
+            grid.innerHTML = res.menu.map(item => `
+                <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4 items-center">
+                    <div class="w-24 h-24 rounded-2xl overflow-hidden flex-shrink-0">
+                        <img src="${item.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-gray-800">${item.name[currentLang]}</h4>
+                        <p class="text-primary font-bold mt-1">${item.price} ₾</p>
+                    </div>
+                    <button onclick="addToCart(${res.id}, ${item.id})" class="bg-gray-100 text-gray-800 p-3 rounded-2xl hover:bg-primary hover:text-secondary transition font-bold">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(resId, itemId) {
+            const res = RESTAURANTS.find(r => r.id === resId);
+            const item = res.menu.find(m => m.id === itemId);
+
+            const existing = cart.find(i => i.id === itemId);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...item, resName: res.name, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartList = document.getElementById('cart-items');
+            const t = TRANSLATIONS[currentLang];
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `<div class="text-center py-20 text-gray-400">${t.emptyCart}</div>`;
+            } else {
+                cartList.innerHTML = cart.map(item => `
+                    <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-2xl">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden">
+                            <img src="${item.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm">${item.name[currentLang]}</h4>
+                            <p class="text-xs text-gray-500">${item.resName[currentLang]}</p>
+                            <p class="text-primary font-bold text-sm">${item.price} ₾</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-gray-100 transition"><i class="fas fa-minus text-[10px]"></i></button>
+                            <span class="font-bold w-4 text-center">${item.quantity}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-gray-100 transition"><i class="fas fa-plus text-[10px]"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cart-total').textContent = `${total} ₾`;
+            document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            // Translations for static cart parts
+            document.getElementById('cart-title').textContent = t.cartTitle;
+            document.getElementById('total-text').textContent = t.total;
+            document.querySelector('#cart-sidebar button[onclick="openCheckout()"]').textContent = t.checkout;
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            updateCartUI();
+        }
+
+        function filterCategory(category) {
+            const filtered = RESTAURANTS.filter(res => {
+                const catMap = {
+                    pizza: ['პიცა', 'Пицца'],
+                    burger: ['ბურგერი', 'Бургер'],
+                    georgian: ['ქართული', 'Грузинская'],
+                    sushi: ['სუში', 'Суши'],
+                    salads: ['სალათები', 'Салаты'],
+                    dessert: ['დესერტი', 'Десерт']
+                };
+                return catMap[category].includes(res.category.ka) || catMap[category].includes(res.category.ru);
+            });
+
+            selectedRestaurant = null;
+            document.getElementById('hero-section').classList.add('hidden');
+            document.getElementById('categories-section').classList.remove('hidden');
+
+            const grid = document.getElementById('restaurant-grid');
+            grid.innerHTML = filtered.map(res => `
+                <div onclick="openRestaurant(${res.id})" class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer group border border-gray-100">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${res.image}" alt="${res.name[currentLang]}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                            <i class="fas fa-star text-primary mr-1"></i> ${res.rating}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-gray-800">${res.name[currentLang]}</h4>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-gray-500">
+                            <span class="bg-gray-100 px-2 py-1 rounded-md">${res.category[currentLang]}</span>
+                            <span><i class="far fa-clock mr-1"></i> ${res.deliveryTime} წთ</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('popular-title').innerHTML = `
+                <div class="flex items-center gap-4">
+                    <button onclick="closeRestaurant()" class="bg-gray-100 p-2 rounded-full hover:bg-gray-200 transition">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                    </button>
+                    <span>${category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                </div>
+            `;
+            document.getElementById('view-all-btn').classList.add('hidden');
+        }
+
+        function renderRestaurants() {
+            const grid = document.getElementById('restaurant-grid');
+            grid.innerHTML = RESTAURANTS.map(res => `
+                <div onclick="openRestaurant(${res.id})" class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer group border border-gray-100">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${res.image}" alt="${res.name[currentLang]}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                            <i class="fas fa-star text-primary mr-1"></i> ${res.rating}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-gray-800">${res.name[currentLang]}</h4>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-gray-500">
+                            <span class="bg-gray-100 px-2 py-1 rounded-md">${res.category[currentLang]}</span>
+                            <span><i class="far fa-clock mr-1"></i> ${res.deliveryTime} წთ</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => {
+            renderRestaurants();
+            updateCartUI();
+        };
+    </script>
+</body>
+</html>
