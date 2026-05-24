@@ -48,7 +48,7 @@
 
                 <div class="flex-1 max-w-2xl relative">
                     <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" placeholder="მოძებნეთ რესტორანი ან კერძი..." class="w-full bg-gray-100 border-none rounded-full py-2.5 pl-11 pr-4 focus:ring-2 focus:ring-primary focus:bg-white transition">
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="მოძებნეთ რესტორანი ან კერძი..." class="w-full bg-gray-100 border-none rounded-full py-2.5 pl-11 pr-4 focus:ring-2 focus:ring-primary focus:bg-white transition">
                 </div>
 
                 <div class="flex items-center gap-4">
@@ -165,6 +165,15 @@
                     <i class="fab fa-whatsapp text-2xl"></i>
                     <span id="confirm-btn-text">შეკვეთა WhatsApp-ით</span>
                 </button>
+                <div class="relative py-2 flex items-center">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="flex-shrink mx-4 text-gray-400 text-xs uppercase tracking-widest font-bold">ან / или</span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+                <button onclick="handleApplePay()" class="w-full bg-black text-white py-4 rounded-2xl font-bold text-lg hover:scale-[1.02] transition shadow-lg flex items-center justify-center gap-3">
+                    <i class="fab fa-apple text-2xl"></i>
+                    <span id="apple-pay-text">Apple Pay</span>
+                </button>
             </div>
         </div>
 
@@ -260,6 +269,9 @@
                 address: "მისამართი",
                 phone: "ტელეფონი",
                 cartBtn: "კალათა",
+                payApple: "Apple Pay-ით გადახდა",
+                paymentSuccess: "გადახდა წარმატებით დასრულდა!",
+                processing: "მუშავდება...",
                 login: "შესვლა",
                 pizza: "პიცა",
                 burger: "ბურგერი",
@@ -292,6 +304,9 @@
                 address: "Адрес",
                 phone: "Телефон",
                 cartBtn: "Корзина",
+                payApple: "Оплатить Apple Pay",
+                paymentSuccess: "Оплата прошла успешно!",
+                processing: "Обработка...",
                 login: "Войти",
                 pizza: "Пицца",
                 burger: "Бургер",
@@ -381,6 +396,7 @@
             document.getElementById('label-address').textContent = t.address;
             document.getElementById('label-phone').textContent = t.phone;
             document.getElementById('confirm-btn-text').textContent = t.confirmOrder + " WhatsApp";
+            document.getElementById('apple-pay-text').textContent = t.payApple;
         }
 
         function submitOrder() {
@@ -409,6 +425,66 @@
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = `https://wa.me/995551133333?text=${encodedMessage}`; // Mock phone number
             window.open(whatsappUrl, '_blank');
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = RESTAURANTS.filter(res =>
+                res.name.ka.toLowerCase().includes(query) ||
+                res.name.ru.toLowerCase().includes(query) ||
+                res.category.ka.toLowerCase().includes(query) ||
+                res.category.ru.toLowerCase().includes(query)
+            );
+
+            selectedRestaurant = null;
+            document.getElementById('hero-section').classList.add('hidden');
+
+            const grid = document.getElementById('restaurant-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-20 text-gray-400">${currentLang === 'ka' ? 'ვერაფერი მოიძებნა' : 'Ничего не найдено'}</div>`;
+            } else {
+                renderFilteredRestaurants(filtered);
+            }
+        }
+
+        function renderFilteredRestaurants(list) {
+            const grid = document.getElementById('restaurant-grid');
+            grid.innerHTML = list.map(res => `
+                <div onclick="openRestaurant(${res.id})" class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer group border border-gray-100">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${res.image}" alt="${res.name[currentLang]}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                            <i class="fas fa-star text-primary mr-1"></i> ${res.rating}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-gray-800">${res.name[currentLang]}</h4>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-gray-500">
+                            <span class="bg-gray-100 px-2 py-1 rounded-md">${res.category[currentLang]}</span>
+                            <span><i class="far fa-clock mr-1"></i> ${res.deliveryTime} წთ</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleApplePay() {
+            const btn = document.getElementById('apple-pay-text');
+            const t = TRANSLATIONS[currentLang];
+            const originalText = btn.textContent;
+
+            btn.textContent = t.processing;
+
+            setTimeout(() => {
+                alert(t.paymentSuccess);
+                btn.textContent = originalText;
+                cart = [];
+                updateCartUI();
+                closeModals();
+                closeRestaurant();
+            }, 2000);
         }
 
         function openRestaurant(id) {
@@ -535,33 +611,15 @@
             document.getElementById('hero-section').classList.add('hidden');
             document.getElementById('categories-section').classList.remove('hidden');
 
-            const grid = document.getElementById('restaurant-grid');
-            grid.innerHTML = filtered.map(res => `
-                <div onclick="openRestaurant(${res.id})" class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer group border border-gray-100">
-                    <div class="relative h-48 overflow-hidden">
-                        <img src="${res.image}" alt="${res.name[currentLang]}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                            <i class="fas fa-star text-primary mr-1"></i> ${res.rating}
-                        </div>
-                    </div>
-                    <div class="p-5">
-                        <div class="flex justify-between items-start mb-2">
-                            <h4 class="text-xl font-bold text-gray-800">${res.name[currentLang]}</h4>
-                        </div>
-                        <div class="flex items-center gap-3 text-sm text-gray-500">
-                            <span class="bg-gray-100 px-2 py-1 rounded-md">${res.category[currentLang]}</span>
-                            <span><i class="far fa-clock mr-1"></i> ${res.deliveryTime} წთ</span>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            renderFilteredRestaurants(filtered);
 
+            const t = TRANSLATIONS[currentLang];
             document.getElementById('popular-title').innerHTML = `
                 <div class="flex items-center gap-4">
                     <button onclick="closeRestaurant()" class="bg-gray-100 p-2 rounded-full hover:bg-gray-200 transition">
                         <i class="fas fa-arrow-left text-gray-600"></i>
                     </button>
-                    <span>${category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                    <span>${t[category]}</span>
                 </div>
             `;
             document.getElementById('view-all-btn').classList.add('hidden');
